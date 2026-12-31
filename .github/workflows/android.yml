@@ -1,0 +1,42 @@
+name: Build OpenTalkIt Android APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clonar OpenTalkIt
+        uses: actions/checkout@v4
+        with:
+          path: OpenTalkIt
+
+      - name: Clonar TalkIt_OSS
+        uses: actions/checkout@v4
+        with:
+          repository: glebasos/TalkIt_OSS
+          path: TalkIt_OSS
+
+      - name: Clonar TiSpeech
+        uses: actions/checkout@v4
+        with:
+          repository: glebasos/TiSpeech
+          path: TiSpeech
+
+      - name: Instalar zig e toolchain Android
+        working-directory: OpenTalkIt
+        run: |
+          sudo snap install zig --classic --beta
+          chmod +x dist/setup-android.sh dist/build-android.sh
+          ./dist/setup-android.sh
+
+      - name: Gerar APK
+        working-directory: OpenTalkIt
+        run: ./dist/build-android.sh
+
+      - name: Publicar APK para download
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenTalkIt-android-apk
+          path: OpenTalkIt/dist/zips/OpenTalkIt-android.apk
